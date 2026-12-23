@@ -17,6 +17,8 @@
 
 The Kolakoski sequence 1 2 2 1 1 2 1 2 2 1 … describes itself: its digits are the lengths of its own runs. We give one run the wrong length, let every later run follow the rule, and track the damage. The same rule works for any two digits.
 
+The text grows in generations, each one described by the one before it. The four results below are Theorems 1 to 4 in the paper.
+
 1. **Both digits odd, or both even:** the damage never spreads. The original survives word for word, with one patch inserted per generation.
 2. **One odd, one even:** two generations later, the text is the exact negative of the original.
 3. **If the wrong run was in the even digit,** the text falls back into step two generations after that. For 1 and 2 you can see it: the original returns at about 78% agreement, then disappears again. We call this the bump.
@@ -33,7 +35,7 @@ Theorem 3 and the bump are new, as far as we can tell. Theorems 1 and 2 are prob
 | Theorem 1 | [`heals`, `one_lie_heals`](proofs/OneLie.lean) | [`heals`](proofs/one_lie.v) |
 | Theorem 2 | [`echo`, `negative`](proofs/OneLie.lean) | [`echo`, `negative`](proofs/one_lie.v) |
 | Theorem 3 | [`ghost`](proofs/OneLie.lean) | [`ghost`](proofs/one_lie.v) |
-| Theorem 4 | [`balanced`, `balanced_coins`](proofs/RandomLiar.lean) | |
+| Theorem 4 | [`balanced`, `balanced_coins`](proofs/RandomLiar.lean) | not done |
 
 With [elan](https://github.com/leanprover/elan) installed:
 
@@ -61,8 +63,8 @@ python3 from_the_definitions.py
 | [`same_parity.py`](experiments/same_parity.py) | Theorem 1 on whole texts of 20 million digits | Section 3 | 30 s |
 | [`opposite_parity.py`](experiments/opposite_parity.py) | Theorems 2 and 3 on 360 random errors | Section 4 | 10 s |
 | [`butterfly.py`](experiments/butterfly.py) | The picture above | Figure 1 | 1 s |
-| [`bump.py`](experiments/bump.py) | The return of the original in {1, 2} | Section 5, Figure 3 | 40 s |
-| [`other_digits.py`](experiments/other_digits.py) | Other pairs of digits, the rhythm and the drift | Section 5, Table 1 | 60 s |
+| [`bump.py`](experiments/bump.py) | The return of the original in {1, 2} | Figure 3 | 40 s |
+| [`other_digits.py`](experiments/other_digits.py) | Other pairs of digits, the rhythm and the drift | Table 1 | 60 s |
 | [`random_errors.py`](experiments/random_errors.py) | Exact word frequencies from Yu's recursion | Section 6 | 1 s |
 
 The random errors are seeded, so you should get the numbers in [`experiments/results`](experiments/results). To rebuild the PDF, run `latexmk -pdf one-wrong-run.tex` in `paper` with a full TeX Live.
