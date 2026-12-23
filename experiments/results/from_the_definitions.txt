@@ -1,0 +1,2 @@
+cases checked: {'Theorem 1': 192, 'Theorem 2': 252, 'Theorem 3': 126, 'odd digit': 124}
+failures: none

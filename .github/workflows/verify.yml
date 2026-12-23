@@ -1,0 +1,59 @@
+name: verify
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+    working-directory: proofs
+
+jobs:
+  lean:
+    name: Lean 4 (Theorems 1 to 4)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install elan
+        run: |
+          curl -sSfL https://github.com/leanprover/elan/releases/latest/download/elan-x86_64-unknown-linux-gnu.tar.gz | tar xz -C /tmp
+          /tmp/elan-init -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch compiled Mathlib
+        run: lake exe cache get
+
+      - name: Check the proofs
+        run: lake build
+
+      # The files end with #print axioms for every theorem in the paper.
+      - name: Only the standard axioms
+        run: |
+          for file in OneLie RandomLiar; do lake env lean "$file.lean"; done | tee /tmp/axioms.txt
+          test "$(grep -c 'axioms' /tmp/axioms.txt)" -eq 6
+          extra=$(grep -o '\[.*\]' /tmp/axioms.txt | tr -d '[],' | tr ' ' '\n' | grep -vxE 'propext|Classical\.choice|Quot\.sound' || true)
+          test -z "$extra"
+
+  coq:
+    name: Coq 8.18 (Theorems 1 to 3)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Coq
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends coq
+
+      - name: Check the proofs
+        run: coqc --version && coqc one_lie.v
+
+      - name: No axioms
+        run: |
+          coqchk -silent -o one_lie 2>&1 | tee /tmp/coqchk.txt
+          grep -q 'Axioms: <none>' /tmp/coqchk.txt

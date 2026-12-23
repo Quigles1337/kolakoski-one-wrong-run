@@ -1,0 +1,472 @@
+% One wrong run. Build with:  latexmk -pdf one-wrong-run.tex
+% The figures read their data from the folder figures.
+\documentclass[fontsize=11.5pt,letterpaper,numbers=noenddot]{scrartcl}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[english]{babel}
+\usepackage{amsmath,mathtools}
+\usepackage{libertinus}
+\usepackage{libertinust1math}
+\usepackage[scaled=.98,varqu]{zi4}
+\usepackage[letterpaper,textwidth=5.45in,top=1.05in,bottom=1.2in,footskip=.5in]{geometry}
+\usepackage[tracking=true]{microtype}
+\usepackage{booktabs,array,enumitem,needspace}
+\usepackage{pgfplots,pgfplotstable}
+\usepgfplotslibrary{fillbetween}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{calc}
+\usepackage[skins]{tcolorbox}
+\usepackage{scrlayer-scrpage}
+\usepackage{hyperref}
+\usepackage{orcidlink}
+
+% ---------------------------------------------------------------- colour: blue is the original, red is the altered text
+\definecolor{original}{HTML}{234F9C}
+\definecolor{altered}{HTML}{CF3F24}
+\definecolor{ink}{HTML}{1C1C20}
+\definecolor{quiet}{HTML}{63636A}
+\definecolor{hair}{HTML}{D8D8DC}
+\definecolor{context}{HTML}{8E8E96}
+\color{ink}
+
+\hypersetup{
+  colorlinks, linkcolor=original, citecolor=original, urlcolor=original,
+  pdftitle={One wrong run: how a single error travels through a Kolakoski sequence},
+  pdfauthor={Alexander David Zalewski},
+  pdfsubject={Combinatorics on words},
+  pdfkeywords={Kolakoski sequence, run lengths, self-describing sequences, formal verification, Lean, Coq},
+  pdfdisplaydoctitle, bookmarksnumbered, bookmarksopen}
+\urlstyle{same}
+
+% ---------------------------------------------------------------- type
+\linespread{1.07}
+\setlength{\emergencystretch}{1em}
+\setlength{\parindent}{1.15em}
+\setkomafont{disposition}{\normalcolor\rmfamily\bfseries}
+\setkomafont{section}{\Large}
+\RedeclareSectionCommand[beforeskip=1.9\baselineskip plus .5\baselineskip minus .2\baselineskip, afterskip=.55\baselineskip]{section}
+\renewcommand*{\sectionformat}{\makebox[0pt][r]{\textcolor{altered}{\thesection}\hspace{.75em}}}
+\setkomafont{caption}{\sffamily\footnotesize\color{quiet}}
+\setkomafont{captionlabel}{\bfseries\color{ink}}
+\setcapindent{0pt}
+\renewcommand*{\captionformat}{\enskip}
+\clearpairofpagestyles
+\setkomafont{pagefoot}{\normalfont\sffamily\footnotesize\color{quiet}}
+\makeatletter
+\cfoot*{\thepage/\pageref*{LastPage}}
+\AtEndDocument{\immediate\write\@auxout{\string\newlabel{LastPage}{{}{\thepage}{}{page.\thepage}{}}}}
+\makeatother
+\setlist{leftmargin=1.15em,itemsep=.25em,topsep=.5em,parsep=0pt}
+\setlist[itemize]{label=\textcolor{altered}{\raisebox{.14ex}{\scriptsize$\blacktriangleright$}}}
+\setlist[enumerate]{label=\textcolor{altered}{\arabic*}, leftmargin=1.5em}
+\setlength{\heavyrulewidth}{.7pt}\setlength{\lightrulewidth}{.4pt}
+\newcommand{\head}[1]{\textsf{\footnotesize\color{quiet}#1}}
+
+% ---------------------------------------------------------------- mathematics
+\DeclareMathOperator{\negop}{neg}
+\newcommand{\K}[2]{K(#1,#2)}
+\newcommand{\pair}[2]{\{#1,#2\}}
+\makeatletter
+\newcommand{\seq}[1]{\mbox{\@tfor\@d:=#1\do{\@d\kern.13em}\unskip}}
+\makeatother
+\newcommand{\lead}[1]{\textbf{#1}\enspace}
+
+\newcounter{theorem}
+\newenvironment{theorem}{%
+  \refstepcounter{theorem}%
+  \begin{tcolorbox}[enhanced, frame hidden, sharp corners, colback=original!4, boxrule=0pt,
+    borderline west={2pt}{0pt}{original}, left=11pt, right=9pt, top=6pt, bottom=6pt, boxsep=0pt,
+    before skip=.85\baselineskip, after skip=.75\baselineskip]
+  \textbf{\textcolor{original}{Theorem \thetheorem}}\enspace}{\end{tcolorbox}}
+\newcommand{\qed}{\unskip\nobreak\hfill\penalty50\hskip1em\hbox{}\nobreak\hfill\textcolor{original}{\rule{.5em}{.5em}}\parfillskip=0pt\finalhyphendemerits=0\par}
+\newenvironment{proof}[1][Proof]{\par\noindent\textit{#1.}\enspace\ignorespaces}{\par}
+\pretocmd{\theorem}{\needspace{4\baselineskip}}{}{}
+
+\begin{document}
+\thispagestyle{scrheadings}
+
+% ================================================================ title page
+\begin{center}
+  {\fontsize{38}{40}\selectfont\bfseries One \textcolor{altered}{wrong} run\par}
+  \vspace{.35em}
+  {\fontsize{15.5}{19}\selectfont\itshape How a single error travels through a Kolakoski sequence\par}
+  \vspace{1.1em}
+  {\large Alexander David Zalewski\,\orcidlink{0009-0008-9019-7631}\par}
+  \vspace{.2em}
+  {\small\color{quiet}22 December 2026\par}
+  \vspace{.15em}
+  {\small\color{quiet}Experiments, proofs and text by Claude Opus 5.6 (see page~\pageref{sec:made})\par}
+\end{center}
+\vspace{-.1em}
+
+\begin{figure}[h!]
+  \makebox[\textwidth][c]{%
+  \begin{tikzpicture}[x=.0725in,y=.0725in,line join=round,line cap=round,line width=.55pt]
+    \draw[original] plot file {figures/butterfly_original.dat};
+    \draw[altered]  plot file {figures/butterfly_altered.dat};
+  \end{tikzpicture}}
+  \caption{\textcolor{ink}{\textbf{Two generations after one wrong run, the text is an exact mirror image of the original.}}
+    Blue: the original. Red: the altered text, with run 1,343 of $\K12$ given the wrong length. Each is drawn as a walk of
+    1,508 steps, one per digit, that turns 108° left at every 1 and 108° right at every 2 (Theorem~\ref{thm:negative}).}
+  \label{fig:butterfly}
+\end{figure}
+
+\vspace{-.35em}
+\noindent\textbf{\textcolor{altered}{Abstract}}\enspace
+A Kolakoski sequence on two digits lists its own run lengths. We give one run the wrong length, let every later
+run follow the rule, and track the damage.
+
+If the two digits have the same parity, the damage never spreads: the original survives word for word, with one
+patch inserted per generation. If their parities differ, the text becomes the exact negative of the original two
+generations later. If the wrong run was also written in the even digit, the text later falls back into step with
+the original, up to multiples of $m+n$. For $\K12$ this is visible: after a stretch that looks unrelated, the
+original returns at about 78\% agreement and then disappears again.
+
+These theorems are checked in Coq and Lean. We also give a machine-checked proof that independent errors at any
+fixed rate strictly between 0 and 1 balance the digits 1 and 2 with probability 1. That result is close to recent
+work of Yu.
+
+\newpage
+
+% ================================================================ 1
+\section{Introduction}
+The Kolakoski sequence \seq{1221121221}\,\dots\ is its own list of run lengths: one~1, two~2s, two~1s, one~2,
+one~1, two~2s, and so on. Oldenburger described the sequence in 1939~\cite{oldenburger}, and Kolakoski posed it as a
+problem in 1965~\cite{kolakoski}. Whether half of its digits are 1s is a question of Keane~\cite{keane}, still listed as
+open in recent work~\cite{mitchell}. The same rule gives a sequence $\K mn$ on any two digits.
+
+This note asks what a single mistake does. We give one run the wrong length, $n$ instead of $m$ or the reverse, and let
+every later run follow the rule. The answer depends on the parity of the digits.
+\begin{itemize}
+  \item \textbf{Same parity: the error stays put.} The original survives word for word, with one patch inserted per
+    generation (Theorem~\ref{thm:heals}).
+  \item \textbf{Different parity: the error takes over.} Two generations later the text is the exact negative of the
+    original (Theorem~\ref{thm:negative}). If the wrong run was in the even digit, the text later falls back into step,
+    up to multiples of $m+n$ (Theorem~\ref{thm:step}).
+\end{itemize}
+
+Solved and unsolved cases divide along the same line. For digits of the same parity, almost all sequences of this kind
+are known to have well-defined frequencies~\cite{cassaigne}. For $\K12$, even the existence of a frequency is open.
+
+% ================================================================ 2
+\section{Setup}
+\lead{Texts.} Fix positive integers $m<n$. A text is written run by run: odd-numbered runs use the digit $m$ and
+even-numbered runs use $n$. Run~$j$ should be as long as digit number~$j$ says. If that digit has not been written yet,
+it is the first digit of run~$j$ itself. Following the rule every time gives the sequence $\K mn$, and $\K12$ is the
+Kolakoski sequence.
+
+\lead{Two facts.} Write $\negop$ for the map that swaps the two digits, so $\negop(x)=m+n-x$. For a list~$w$ of digits
+read as run lengths, let $W(c,w)$ be the text those runs spell when the first run uses the digit~$c$.
+\begin{itemize}
+  \item \textbf{Fact A.} $W(c,uv)$ is $W(c,u)$ followed by $W(c',v)$, where $c'=c$ if $u$ has an even number of entries
+    and $c'=\negop(c)$ if it has an odd number.
+  \item \textbf{Fact B.} Changing the first digit swaps every digit: $W(\negop(c),w)=\negop(W(c,w))$.
+\end{itemize}
+So the past affects what a stretch writes only through one bit: whether an even or an odd number of runs came before.
+
+\lead{Generations.} When run~$i$ has just been written, the first $i$~digits have been read. The digits written but not
+yet read are generation~0. Reading generation~$k$ writes generation $k+1$. If the digits average~$g$, generation~$k$
+fills roughly positions $g^k\,i$ to $g^{k+1}\,i$. For $\K12$ the measured average is $3/2$.
+
+\lead{One wrong run.} Give run~$i$ the other length and let every later run follow the rule. We take $i\ge3$, so that
+some text is always waiting to be read. One of the two texts, original or altered, now has the longer run~$i$. Call it
+the long text and the other the short text, and write $B(k)$ and $A(k)$ for their generations. Then $B(0)$ is $A(0)$
+followed by a patch $P(0)$ of $n-m$ copies of~$a$, the digit of run~$i$.
+
+\begin{figure}[h]
+  \centering
+  \newcommand{\was}[1]{\textcolor{original}{\seq{#1}}}
+  \newcommand{\now}[1]{\textcolor{altered}{\seq{#1}}}
+  \newcommand{\patch}[1]{\tikz[baseline=(p.base)]\node[inner xsep=1.7pt,inner ysep=1.5pt,rounded corners=1.2pt,fill=altered,text=white](p){#1};}
+  \renewcommand{\arraystretch}{1.35}
+  \begin{tabular}{@{}l@{\hspace{1.6em}}l@{\hspace{1.6em}}l@{\hspace{1.6em}}l@{\hspace{1.6em}}l@{}}
+    & \head{read so far} & \head{generation 0} & \head{generation 1} & \head{generation 2}\\
+    \head{original} & \seq{1221121} & \was{221} & \was{22112} & \was{11221211}\\
+    \head{altered}  & \seq{1221121} & \now{221}\,\patch1 & \now{22112}\,\patch1 & \now{22112122}\,\patch1\\
+    & & \head{same, plus a patch} & \head{same, plus a patch} & \head{every digit swapped}
+  \end{tabular}
+  \caption{\textcolor{ink}{\textbf{A wrong run, by hand.}} Run~7 of $\K12$ should be a single~1. Here the 1 is written twice.
+    Patches are boxed.}
+  \label{fig:example}
+\end{figure}
+
+% ================================================================ 3
+\section{Digits of the same parity: the error stays put}
+\begin{theorem}\label{thm:heals}
+If $m$ and $n$ have the same parity, then for every $k\ge0$, $B(k)$ is $A(k)$ followed by a patch $P(k)$, and $P(k+1)$ is
+the text that $P(k)$ describes. So the long text is the short text with one patch inserted per generation.
+\end{theorem}
+\begin{proof}
+Every patch has an even number of digits, by induction. $P(0)$ has $n-m$ digits, which is even. The length of $P(k+1)$
+is the sum of the digits of $P(k)$, and an even number of digits of equal parity has an even sum.
+
+So before each generation, the numbers of digits the two texts have read differ by an even amount, and both go on with
+the same digit. By Fact~A, reading $A(k)$ and then $P(k)$ writes $A(k+1)$ and then what $P(k)$ describes.\qed
+\end{proof}
+
+\medskip
+We compared whole texts of 20~million digits for 16~errors in each of eight pairs: $\pair13$, $\pair24$, $\pair35$,
+$\pair15$, $\pair26$, $\pair17$, $\pair37$ and $\pair46$. Every digit agreed with the theorem. For $\pair13$ with
+$i=1{,}000$ there are 12~patches, together 0.13\% of the text.
+
+This fits what is known. For digits of the same parity, these sequences come from
+substitutions~\cite{baake,sing}, and under a substitution a local change stays local.
+
+% ================================================================ 4
+\section{Digits of different parity: the error takes over}\label{sec:different}
+From here on $m+n$ is odd, so $n-m$ is odd too.
+\begin{theorem}\label{thm:negative}
+$B(1)$ is $A(1)$ followed by a patch $P(1)$, and $B(2)$ is $\negop(A(2))$ followed by a patch. Two generations after the
+error, every digit has been swapped.
+\end{theorem}
+\begin{proof}
+Both texts have read $i$~digits when they start on generation~0. So both write generation~1 from the same digit, and
+Fact~A gives the first claim. When they start on generation~1, the long text has read $n-m$ more digits than the short
+one. That is an odd number, so they go on with different digits, and Fact~B gives the swap.\qed
+\end{proof}
+
+\begin{theorem}\label{thm:step}
+Suppose run~$i$ is written in the even digit. Take any initial stretch of $A(2)$ and the matching stretch of $B(2)$. The
+places where their descendants end in $A(4)$ and $B(4)$, counted from the start of the generation, differ by a multiple
+of $m+n$.
+\end{theorem}
+\begin{proof}
+$P(0)$ has $n-m$ digits, an odd number. $P(1)$ has $(n-m)\,a$ digits, an even number because $a$ is even. So when the
+texts start on generation~2, the long one has read an odd number more digits, and they again go on with different digits.
+Generation~3 of the long text is therefore $A(3)$ with every digit and every run length swapped, up to a patch at the end.
+
+A run of $l$ copies of the digit~$b$ in generation~3 leads to $b\,l$ digits of generation~4. After the swap it leads to
+$\negop(b)\,\negop(l)$ digits. With $s=m+n$, the change is
+\[
+  (s-b)(s-l)-b\,l \;=\; s\,(s-b-l),
+\]
+which is a multiple of~$s$.\qed
+\end{proof}
+
+\medskip
+So each run of generation~3 moves what follows by $0$ or $\pm(n^2-m^2)$ digits. For $\pair12$ that is $0$ or $\pm3$.
+
+\lead{Errors in the odd digit.} In that case generation~3 keeps its digits and swaps only its run lengths. The change is
+then $b(s-2l)=\pm b(n-m)$. If $m$ and $n$ have no common factor, this is never a multiple of $m+n$.
+
+We checked Theorems~\ref{thm:negative} and~\ref{thm:step} and this remark on 40~random errors in each of nine pairs:
+$\pair12$, $\pair23$, $\pair34$, $\pair45$, $\pair14$, $\pair25$, $\pair16$, $\pair27$ and $\pair36$.
+
+% ================================================================ 5
+\section{The bump}\label{sec:bump}
+By Theorem~\ref{thm:step}, after an error in the even digit the altered text slips only in steps of $m+n$ during
+generation~4. In $\K12$ the effect is easy to see (Figure~\ref{fig:bump}).
+
+\begin{figure}[t]
+  \pgfplotstableread[col sep=comma]{figures/bump.csv}\bump
+  \makebox[\textwidth][c]{%
+  \begin{tikzpicture}[font=\sffamily\footnotesize]
+    \begin{axis}[
+      scale only axis, width=5.75in, height=2.45in, clip=false,
+      xmode=log, xmin=1, xmax=17.0859375, ymin=50, ymax=102,
+      xtick={1,1.5,2.25,3.375,5.0625,7.59375,11.390625,17.0859375},
+      xticklabels={$i$,$1.5\,i$,$2.25\,i$,$3.4\,i$,$5.1\,i$,$7.6\,i$,$11.4\,i$,$17.1\,i$},
+      xminorticks=false, ytick={50,60,70,80,90,100}, yticklabel={\pgfmathprintnumber{\tick}\%},
+      axis x line*=bottom, axis y line*=left, axis line style={context,line width=.4pt}, y axis line style={draw=none},
+      ymajorgrids, major grid style={hair,line width=.4pt}, tick align=outside, major tick length=3pt,
+      tick style={context,line width=.4pt}, ytick style={draw=none}, ticklabel style={text=quiet},
+      xlabel={Position in the text, log scale ($i$ is the number of the wrong run)}, xlabel style={text=quiet,yshift=-1pt},
+    ]
+      \fill[altered!7] (axis cs:5.0625,50) rectangle (axis cs:7.59375,102);
+      \foreach \e/\what in {0/the same,1/the same,2/negative,3/unrelated,4/{\bfseries\color{ink}it depends},5/unrelated,6/unrelated}{%
+        \pgfmathsetmacro{\x}{1.5^(\e+.5)}%
+        \edef\temp{\noexpand\node[text=quiet,anchor=base] at (axis cs:\x,109.6) {\e};%
+          \noexpand\node[text=quiet,anchor=base] at (axis cs:\x,105.4) {\unexpanded\expandafter{\what}};}\temp}
+      \node[text=quiet,anchor=base east] at (axis cs:.985,109.6) {Generation};
+      \node[text=quiet,anchor=base east] at (axis cs:.985,105.4) {Text looks};
+      \foreach \x in {1.5,2.25,3.375,5.0625,7.59375,11.390625}{\edef\temp{\noexpand\draw[hair,line width=.4pt] (axis cs:\x,50) -- (axis cs:\x,113);}\temp}
+      \addplot[name path=ta,draw=none,forget plot] table[x=position_over_i,y=twos_max]{\bump};
+      \addplot[name path=tb,draw=none,forget plot] table[x=position_over_i,y=twos_min]{\bump};
+      \addplot[name path=oa,draw=none,forget plot] table[x=position_over_i,y=ones_max]{\bump};
+      \addplot[name path=ob,draw=none,forget plot] table[x=position_over_i,y=ones_min]{\bump};
+      \addplot[context!28,forget plot] fill between[of=oa and ob, on layer={}];
+      \addplot[altered!24,forget plot] fill between[of=ta and tb, on layer={}];
+      \addplot[context,line width=1.5pt,line join=round,line cap=round] table[x=position_over_i,y=ones_mean]{\bump};
+      \addplot[altered,line width=1.5pt,line join=round,line cap=round] table[x=position_over_i,y=twos_mean]{\bump};
+      \node[text=ink,font=\sffamily\bfseries\scriptsize] at (axis cs:6.2003,86) {run of 2s: 78\%};
+      \node[text=ink,font=\sffamily\bfseries\scriptsize] at (axis cs:6.2003,69) {run of 1s: 58\%};
+    \end{axis}
+  \end{tikzpicture}}
+  \caption{\textcolor{ink}{\textbf{After an error in a run of 2s, the original comes back in generation~4.}} Best agreement
+    with $\K12$ or its negative, in windows of 8,000 digits. Lines are means and bands full ranges over 120 random errors,
+    59 in runs of 2s (red) and 61 in runs of 1s (grey), with $i$ between 500,000 and 900,000.}
+  \label{fig:bump}
+\end{figure}
+
+We slide each window of altered text along the original and keep the best agreement, counting an exact negative as full
+agreement. A coin flip gives 50\%. Unrelated text scores about 58\% here, because we keep the best of 8,001 positions.
+
+In a separate test of 400~random errors, with one window each in generation~4, every error in a run of 2s scored at least
+75\% and every error in a run of 1s at most 62\%. The two kinds stay apart in Figure~\ref{fig:bump} too, which has twelve
+windows per generation: in generation~4 the lowest score after an error in a run of 2s is 73\%, and the highest after an
+error in a run of 1s is 65\%. We also sampled one window in every generation up to the 11th, which ends near $130\,i$, and
+saw no later return.
+
+The height depends on the window. It falls from 81\% for 2,000 digits to 70\% for 512,000 digits. The level for unrelated
+text falls too, from 67\% to 51\%.
+
+\lead{Why it shows.} Slipping by multiples of 3 would leave no trace if the text had no rhythm of~3. It has one: in
+$\K12$, digits 3~apart agree 77.8\% of the time, and digits 1 or 2~apart agree 33.3\% of the time.
+
+\lead{Other digits.} The bump appears only when $m$ and $n$ are neighbours (Table~\ref{tab:pairs}).
+
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}c@{\hspace{2.6em}}c@{\hspace{2.6em}}c@{\hspace{2.6em}}c@{}}
+    \toprule
+    \head{digits} & \head{rhythm at $m+n$} & \head{error in the even digit} & \head{error in the odd digit}\\
+    \midrule
+    1, 2 & 0.30 & \textbf{\textcolor{altered}{78\%}} & 58\%\\
+    2, 3 & 0.47 & \textbf{\textcolor{altered}{83\%}} & 63\%\\
+    3, 4 & 0.59 & \textbf{\textcolor{altered}{83\%}} & 61\%\\
+    4, 5 & 0.65 & \textbf{\textcolor{altered}{84\%}} & 60\%\\
+    \addlinespace[.45em]
+    1, 4 & 0.03 & 62\% & 63\%\\
+    2, 5 & 0.06 & 59\% & 56\%\\
+    1, 6 & 0.06 & 63\% & 64\%\\
+    2, 7 & 0.07 & 61\% & 58\%\\
+    \bottomrule
+  \end{tabular}
+  \caption{\textcolor{ink}{\textbf{Only neighbouring digits show the bump.}} The percentages are best agreement in
+    generation~4, averaged over 60~random errors per pair, with windows of $1{,}000\,(m+n)^2$ digits. Rhythm is the average
+    correlation between digits at the first 40~multiples of $m+n$, where 1 is perfect and 0 is none.}
+  \label{tab:pairs}
+\end{table}
+
+Theorem~\ref{thm:step} holds for all eight pairs, so after an error in the even digit the text always falls back into
+step. Only neighbours have a rhythm that lets it show. The same split held for all 19~pairs we tried, up to $\pair{40}{41}$
+with rhythm 0.66 and $\pair{40}{43}$ with 0.04. Shen~\cite{shenb} had already noticed that these correlations behave
+differently for neighbouring digits.
+
+A likely reason is drift. Laid against a steady beat of $m+n$ digits, the text wanders by about 0.07 to 0.11 beats for
+each unit of $n-m$, once $m$ is at least~4. With $n-m=1$ it stays near the beat. With $n-m=3$ or more it wanders across
+much of it.
+
+% ================================================================ 6
+\section{Random errors}
+Now let every run get the wrong length with some probability, independently. The earliest study of this model we found is
+by Yu, in preprints of 1~December~\cite{yua} and 4~December~2026~\cite{yub}. Write $p(j)$ for the error probability at
+run~$j$. Yu proves that if $p(j)\to0$, but slowly enough that $j\,p(j)/\log\log j\to\infty$, then with probability~1 half
+of the digits are 1s and every finite word has a rational frequency.
+
+We reached the same idea independently for a fixed error rate, and found Yu's preprints afterwards. Yu's statements assume
+$p(j)\to0$, because the count of digits there treats errors as negligible. A fixed rate needs one more averaging step.
+
+\begin{theorem}\label{thm:random}
+In the $\pair12$ text, let every run independently get the wrong length with the same probability~$p$, where $0<p<1$. Then
+with probability~1 the share of 1s tends to $1/2$.
+\end{theorem}
+\begin{proof}[Idea of the proof]
+Let $L(j)$ be the length of the text after $j$~runs. The imbalance between 1s and 2s comes down to sums of the signs
+$(-1)^{j+L(j)}$, the quantity Yu also uses. For given digits, an error at one run flips every later sign. So looking
+$h$~runs ahead shrinks the largest possible imbalance by a factor $|1-2p|^h$. What is left over is the winnings of a
+betting system that sees only the past, and with probability~1 those are negligible.\qed
+\end{proof}
+
+\medskip
+At $p=0$ the factor $|1-2p|$ is 1 and nothing shrinks. That is the only step that fails for the Kolakoski sequence itself.
+
+Yu's recursion for word frequencies also explains the rhythm of~3. Evaluated for pairs of digits, it says that in the
+random model digits 1, 2 and 3~apart agree with frequency exactly $1/3$, $1/3$ and $7/9$. The measured values for $\K12$
+match these to one decimal place.
+
+% ================================================================ 7
+\section{What is formally verified}
+\enlargethispage{\baselineskip}
+All four theorems have machine-checked proofs. Theorems~\ref{thm:heals} to~\ref{thm:step} are in \texttt{OneLie.lean}
+(Lean~4.34.1, no Mathlib) and \texttt{one\_lie.v} (Coq~8.18). Theorem~\ref{thm:random} is in \texttt{RandomLiar.lean}
+(Lean~4.34.1 with Mathlib). The proofs use only each system's standard axioms. The lemma \texttt{the\_lie} links an actual
+wrong run to the starting state of Theorems~\ref{thm:heals} to~\ref{thm:step}.
+
+\begin{center}
+  \begin{tabular}{@{}l@{\hspace{2.8em}}l@{\hspace{2.8em}}l@{}}
+    \toprule
+    \head{statement} & \head{Lean 4} & \head{Coq}\\
+    \midrule
+    Theorem~\ref{thm:heals} & \texttt{heals}, \texttt{one\_lie\_heals} & \texttt{heals}\\
+    Theorem~\ref{thm:negative} & \texttt{echo}, \texttt{negative} & \texttt{echo}, \texttt{negative}\\
+    Theorem~\ref{thm:step} & \texttt{ghost} & \texttt{ghost}\\
+    Theorem~\ref{thm:random} & \texttt{balanced}, \texttt{balanced\_coins} & \textcolor{quiet}{not done}\\
+    \bottomrule
+  \end{tabular}
+\end{center}
+
+The remark on errors in the odd digit is proved in Section~\ref{sec:different} but not formalised. Everything in Section~\ref{sec:bump} is measurement.
+The proof files, and the code behind every number, are at
+\href{https://github.com/Quigles1337/kolakoski-one-wrong-run}{github.com/Quigles1337/kolakoski-one-wrong-run}.
+
+% ================================================================ 8
+\section{What is new and what is not}
+\begin{itemize}
+  \item \textbf{New, as far as we can tell:} Theorem~\ref{thm:step} and the bump.
+  \item \textbf{Probably known to specialists:} Theorems~\ref{thm:heals} and~\ref{thm:negative}.
+    Theorem~\ref{thm:heals} is what the known substitutions lead one to expect, and Theorem~\ref{thm:negative} follows at
+    once from parity. Shen~\cite{shena} and MacAulay~\cite{macaulay} study the same kind of parity bookkeeping in general.
+  \item \textbf{Not ours:} the random-error model and its key sign (Yu), and the contrast between neighbouring digits and
+    others (Shen). Our additions are the fixed error rate and the machine-checked proof.
+\end{itemize}
+
+Boisson, Jamet and Marcovici~\cite{boisson} studied a different random model, in which the digits are random and the run
+lengths follow the rule.
+
+On 22~December 2026 we checked the abstracts of all 21~arXiv papers and all 12~Zenodo records that mention Kolakoski, and
+searched the web more widely. We did not search MathSciNet or zbMATH, so an earlier source may exist.
+
+% ================================================================ 9
+\section{Open questions}
+\begin{enumerate}
+  \item Does $\K m{m+1}$ provably have a rhythm of $2m+1$? For $\K12$ this looks out of reach for now, since even word
+    frequencies are not known to exist.
+  \item Why do only neighbouring digits have it? The drift in Section~\ref{sec:bump} is measured, not proved.
+  \item Does the original ever come back after generation~4?
+  \item How high is the bump in Yu's random model, where word frequencies are known exactly?
+\end{enumerate}
+
+\needspace{13\baselineskip}
+\section*{How this paper was made}\label{sec:made}
+\addcontentsline{toc}{section}{How this paper was made}
+The experiments, proofs, formal proofs and text were produced by Claude Opus~5.6, an AI model made by Anthropic, on
+22~December 2026. It worked in a conversation with Alexander Zalewski, who invited the exploration, chose at each stage to
+take it further, and provided the computer on which Lean checked the proofs.
+
+No mathematician has refereed the paper.
+
+% ================================================================ references
+\renewcommand{\refname}{References}
+\begin{thebibliography}{13}\small\raggedright\setlength{\itemsep}{.25em}\setlength{\parsep}{0pt}
+\bibitem{baake} M.~Baake and B.~Sing, \href{https://arxiv.org/abs/math/0206098}{Kolakoski-(3,1) is a (deformed) model set},
+  \emph{Canadian Mathematical Bulletin} 47 (2004), 168--190.
+\bibitem{boisson} C.~Boisson, D.~Jamet and I.~Marcovici, \href{https://arxiv.org/abs/2301.01116}{On a probabilistic extension
+  of the Oldenburger--Kolakoski sequence}, \emph{RAIRO -- Theoretical Informatics and Applications} (2024).
+\bibitem{cassaigne} J.~Cassaigne and R.~Henry, \href{https://arxiv.org/abs/2611.38850}{Smooth sequences over two letters of
+  same parity}, arXiv:2611.38850 (2026).
+\bibitem{keane} M.~S. Keane, Ergodic theory and subshifts of finite type, in \emph{Ergodic Theory, Symbolic Dynamics and
+  Hyperbolic Spaces}, Oxford University Press (1991), 35--70.
+\bibitem{kolakoski} W.~Kolakoski, Problem 5304, \emph{American Mathematical Monthly} 72 (1965), 674. Solution: 73 (1966),
+  681--682.
+\bibitem{macaulay} N.~MacAulay, \href{https://arxiv.org/abs/2605.14234}{Group theory of the Kolakoski sequence},
+  arXiv:2605.14234 (2026).
+\bibitem{mitchell} A.~C. Mitchell, J.~J. Walton and M.~F. Whittaker,
+  \href{https://arxiv.org/abs/2611.06878}{Self-similarity and chain mixing of the full Kolakoski shift}, arXiv:2611.06878
+  (2026).
+\bibitem{oldenburger} R.~Oldenburger, Exponent trajectories in symbolic dynamics, \emph{Transactions of the American
+  Mathematical Society} 46 (1939), 453--466.
+\bibitem{shena} B.~Shen, \href{https://arxiv.org/abs/1702.08156}{The Kolakoski sequence and related conjectures about
+  orbits}, arXiv:1702.08156 (2017).
+\bibitem{shenb} B.~Shen, \href{https://arxiv.org/abs/1703.00180}{A uniformness conjecture of the Kolakoski sequence, graph
+  connectivity, and correlations}, arXiv:1703.00180 (2017).
+\bibitem{sing} B.~Sing, \href{https://arxiv.org/abs/math-ph/0207037}{Kolakoski-$(2m,2n)$ are limit-periodic model sets},
+  \emph{Journal of Mathematical Physics} 44 (2003), 899--912.
+\bibitem{yua} Y.~Yu, \href{https://zenodo.org/records/24702416}{The Kolakoski density problem: almost-sure parity balance
+  under sparse independent errors}, Zenodo 24702416 (1~December 2026).
+\bibitem{yub} Y.~Yu, \href{https://zenodo.org/records/24805727}{Kolakoski word frequencies: equidistribution under sparse
+  independent flips}, Zenodo 24805727 (4~December 2026).
+\end{thebibliography}
+
+\end{document}

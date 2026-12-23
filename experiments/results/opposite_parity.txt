@@ -1,0 +1,27 @@
+{1, 2}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (15 errors): slip always a multiple of 3: True; steps [-3, 0, 3]
+        odd digit  (25 errors): steps [-2, -1, 1, 2], never a multiple of 3: True
+{2, 3}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (24 errors): slip always a multiple of 5: True; steps [-5, 0, 5]
+        odd digit  (16 errors): steps [-3, -2, 2, 3], never a multiple of 5: True
+{3, 4}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (23 errors): slip always a multiple of 7: True; steps [-7, 0, 7]
+        odd digit  (17 errors): steps [-4, -3, 3, 4], never a multiple of 7: True
+{4, 5}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (17 errors): slip always a multiple of 9: True; steps [-9, 0, 9]
+        odd digit  (23 errors): steps [-5, -4, 4, 5], never a multiple of 9: True
+{1, 4}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (14 errors): slip always a multiple of 5: True; steps [-15, 0, 15]
+        odd digit  (26 errors): steps [-12, -3, 3, 12], never a multiple of 5: True
+{2, 5}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (13 errors): slip always a multiple of 7: True; steps [-21, 0, 21]
+        odd digit  (27 errors): steps [-15, -6, 6, 15], never a multiple of 7: True
+{1, 6}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (19 errors): slip always a multiple of 7: True; steps [-35, 0, 35]
+        odd digit  (21 errors): steps [-30, -5, 5, 30], never a multiple of 7: True
+{2, 7}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (23 errors): slip always a multiple of 9: True; steps [-45, 0, 45]
+        odd digit  (17 errors): steps [-35, -10, 10, 35], never a multiple of 9: True
+{3, 6}: generation 1 copied: True; generation 2 exact negative: True
+        even digit (23 errors): slip always a multiple of 9: True; steps [-27, 0, 27]
+        odd digit  (17 errors): steps [-18, -9, 9, 18], (m and n share the factor 3)

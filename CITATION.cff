@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "One wrong run: how a single error travels through a Kolakoski sequence"
+type: software
+authors:
+  - family-names: Zalewski
+    given-names: Alexander David
+    orcid: "https://orcid.org/0009-0008-9019-7631"
+date-released: "2026-12-22"
+repository-code: "https://github.com/Quigles1337/kolakoski-one-wrong-run"
+keywords:
+  - Kolakoski sequence
+  - combinatorics on words
+  - formal verification
+  - Lean 4
+  - Coq

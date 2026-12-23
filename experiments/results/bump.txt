@@ -1,0 +1,14 @@
+Figure 2: 59 errors in runs of 2s, 61 in runs of 1s
+  runs of 2s: mean best agreement in generations 0 to 6: 100.0%  100.0%  100.0%  57.6%  78.4%  57.8%  57.6%
+  runs of 1s: mean best agreement in generations 0 to 6: 100.0%  100.0%  100.0%  57.6%  57.7%  57.8%  57.7%
+Later generations, runs of 2s (38 errors), generations 4 to 11: 78.5%  57.8%  57.8%  57.8%  57.5%  57.9%  57.8%  57.6%
+Later generations, runs of 1s (42 errors), generations 4 to 11: 57.8%  57.9%  57.9%  57.9%  57.5%  57.9%  58.0%  57.6%
+400 errors at 6.2 i: runs of 2s (n = 191) at least 75.06%, mean 78.5%;  runs of 1s (n = 209) at most 61.19%, mean 57.5%
+Window of     500 digits: runs of 2s 84.2% (n = 29), runs of 1s 85.1% (n = 31)
+Window of   2,000 digits: runs of 2s 80.8% (n = 20), runs of 1s 66.8% (n = 40)
+Window of   8,000 digits: runs of 2s 78.5% (n = 28), runs of 1s 57.6% (n = 32)
+Window of  32,000 digits: runs of 2s 75.3% (n = 29), runs of 1s 53.5% (n = 31)
+Window of 128,000 digits: runs of 2s 72.7% (n = 28), runs of 1s 51.9% (n = 32)
+Window of 512,000 digits: runs of 2s 70.0% (n = 28), runs of 1s 51.0% (n = 32)
+Digits d apart that agree: d = 1: 33.3%  d = 2: 33.3%  d = 3: 77.8%  d = 4: 33.3%  d = 5: 33.3%  d = 6: 70.4%  d = 9: 77.8%
+Average digit of K(1, 2), first 50 million digits: 1.50000

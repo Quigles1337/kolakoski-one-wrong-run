@@ -1,0 +1,2 @@
+Run 1343 wrong: generation 2 has 1,508 digits, plus a patch of 1
+  exact negatives: True;  largest distance from a perfect mirror image: 1.9e-13 steps

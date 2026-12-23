@@ -1,0 +1,7 @@
+digits 1 apart agree with frequency 1/3 = 33.3%
+digits 2 apart agree with frequency 1/3 = 33.3%
+digits 3 apart agree with frequency 7/9 = 77.8%
+digits 4 apart agree with frequency 1/3 = 33.3%
+digits 5 apart agree with frequency 1/3 = 33.3%
+digits 6 apart agree with frequency 19/27 = 70.4%
+digits 9 apart agree with frequency 7/9 = 77.8%

@@ -1,0 +1,15 @@
+name = "onewrongrun"
+defaultTargets = ["OneLie", "RandomLiar"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+# Theorems 1 to 3. Core Lean only.
+[[lean_lib]]
+name = "OneLie"
+
+# Theorem 4. Uses Mathlib.
+[[lean_lib]]
+name = "RandomLiar"
